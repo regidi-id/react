@@ -20,7 +20,7 @@ jobs:
       - name: Check out immutable RC source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ce05e535639beb69e3b839fb7b1c15a1847f4c6e
+          ref: 0a297a5c4155b9c3773d6525c6d762719362abf2
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -30,20 +30,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = ce05e535639beb69e3b839fb7b1c15a1847f4c6e
+          test "$(git rev-parse HEAD)" = 0a297a5c4155b9c3773d6525c6d762719362abf2
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict'
           import {readFileSync} from 'node:fs'
           const p = JSON.parse(readFileSync('package.json'))
           assert.equal(p.name, '@regidi-id/react')
-          assert.equal(p.version, '0.1.0-rc.3')
+          assert.equal(p.version, '0.1.0-rc.4')
           assert.equal(p.repository.url, 'git+https://github.com/regidi-id/react.git')
           assert.equal(p.license, 'MIT')
           assert.equal(p.publishConfig.tag, 'next')
           JS
+          git ls-files --stage | while read -r mode hash stage file; do
+            chmod "${mode#100}" "$file"
+          done
           npm run build --ignore-scripts
           npm pack --ignore-scripts
-          archive=regidi-id-react-0.1.0-rc.3.tgz
+          archive=regidi-id-react-0.1.0-rc.4.tgz
           test "$(wc -l < SHA512SUMS)" = 1
           sha512sum --check SHA512SUMS
           test "$(sha512sum "$archive")" = "$(cat SHA512SUMS)"
