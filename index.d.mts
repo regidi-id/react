@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
-export function RegidiButton(props?: {
+export function RegidiButton(props?: undefined): ReactElement;
+export function RegidiButton(props: {
   lang?: string;
   dir?: "ltr" | "rtl" | "auto";
   theme?: "light" | "dark" | "auto";
