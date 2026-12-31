@@ -1,0 +1,50 @@
+name: Stage reviewed npm candidate
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge_placeholder:
+        description: 'The npm owner approved staging, including the public placeholder on first staging'
+        required: true
+        default: false
+        type: boolean
+permissions: {}
+jobs:
+  stage:
+    if: github.repository == 'regidi-id/react' && github.ref == 'refs/heads/main' && github.ref_protected && !github.event.repository.private && inputs.acknowledge_placeholder
+    environment: npm-staging
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out immutable RC source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ce05e535639beb69e3b839fb7b1c15a1847f4c6e
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify and stage with OIDC
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ce05e535639beb69e3b839fb7b1c15a1847f4c6e
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import {readFileSync} from 'node:fs'
+          const p = JSON.parse(readFileSync('package.json'))
+          assert.equal(p.name, '@regidi-id/react')
+          assert.equal(p.version, '0.1.0-rc.3')
+          assert.equal(p.repository.url, 'git+https://github.com/regidi-id/react.git')
+          assert.equal(p.license, 'MIT')
+          assert.equal(p.publishConfig.tag, 'next')
+          JS
+          npm run build --ignore-scripts
+          npm pack --ignore-scripts
+          archive=regidi-id-react-0.1.0-rc.3.tgz
+          test "$(wc -l < SHA512SUMS)" = 1
+          sha512sum --check SHA512SUMS
+          test "$(sha512sum "$archive")" = "$(cat SHA512SUMS)"
+          npm exec --yes --package=npm@12.2.3 -- npm stage publish "$archive" --access public --tag next --provenance --ignore-scripts --registry=https://registry.npmjs.org/
