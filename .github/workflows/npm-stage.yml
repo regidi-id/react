@@ -20,7 +20,7 @@ jobs:
       - name: Check out immutable RC source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: 0a297a5c4155b9c3773d6525c6d762719362abf2
+          ref: 0e74e84f251d9be38ee76e3e780a07cd4e86b9b7
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -30,13 +30,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 0a297a5c4155b9c3773d6525c6d762719362abf2
+          test "$(git rev-parse HEAD)" = 0e74e84f251d9be38ee76e3e780a07cd4e86b9b7
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict'
           import {readFileSync} from 'node:fs'
           const p = JSON.parse(readFileSync('package.json'))
           assert.equal(p.name, '@regidi-id/react')
-          assert.equal(p.version, '0.1.0-rc.4')
+          assert.equal(p.version, '0.1.0-rc.5')
           assert.equal(p.repository.url, 'git+https://github.com/regidi-id/react.git')
           assert.equal(p.license, 'MIT')
           assert.equal(p.publishConfig.tag, 'next')
@@ -46,7 +46,7 @@ jobs:
           done
           npm run build --ignore-scripts
           npm pack --ignore-scripts
-          archive=regidi-id-react-0.1.0-rc.4.tgz
+          archive=regidi-id-react-0.1.0-rc.5.tgz
           test "$(wc -l < SHA512SUMS)" = 1
           sha512sum --check SHA512SUMS
           test "$(sha512sum "$archive")" = "$(cat SHA512SUMS)"
