@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-rc.4
+
+Align the official Regidi-ID button with the monochrome brand mark, 56px minimum height, 8px corners and light/dark/automatic themes. Keeps its public props and SDK RC3 dependency.
+
 ## 0.1.0-rc.3
 
 Official @regidi-id scope, signed-in agent examples, public SDK types and MIT licensing for the code packages and examples. For testing only.

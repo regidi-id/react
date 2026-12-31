@@ -4,7 +4,7 @@ on:
 permissions: {}
 jobs:
   publish:
-    if: github.repository == 'regidi-id/react' && startsWith(github.ref, 'refs/tags/v') && github.ref_protected && github.event.repository.private == false
+    if: github.repository == 'regidi-id/react' && github.ref == 'refs/tags/v0.1.0-rc.3' && github.ref_protected && github.event.repository.private == false
     environment: npm
     runs-on: ubuntu-latest
     permissions:
